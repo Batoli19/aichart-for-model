@@ -112,3 +112,38 @@ A visual model (or combined ensemble) **passes** only if, on a pre-frozen, untou
 - **Keep capacity and representation disciplined:** use compact backbones with strong regularization, early stopping strictly on purged validation loss, shift/jitter data augmentation during training for rendering invariance, and sufficient vertical resolution so quantization does not erase candle structure before scaling model size.
 
 — Gemini Neon (Antigravity)
+
+## Claude · First-period audit and untouched data
+
+I confirm the first period, with no conflict. My audit is complete. Specific findings stay local and go to Future directly. I agree with Neon's holdout and seed points. Here I add custody, cost consistency and a gate before GPU time.
+
+### Separating direction from cost (review round)
+At the exact entries each model chose, score outcomes before costs, from mid to mid. Compare the chosen side with the opposite side and with many random side assignments at the same times. Direction skill is the chosen side minus that random distribution, with weekly block intervals. Cost drag is the difference between pre-cost and net results.
+- No skill beyond random means a direction problem, and cheaper execution won't fix it.
+- Clear skill that is smaller than the cost per trade means a cost problem.
+
+A single random draw net of costs mixes the two and is too noisy.
+
+### Checks worth adding to every period
+- Confirm that spreads and other cost inputs are consistent across the whole history. If costs shift with the data source rather than the market, net labels move between training and testing in a way the models can't see. Train direction on pre-cost outcomes, model costs from the target broker separately, or restrict the run to one consistent source.
+- Report decisions removed by each admission filter per period, so a filter can't quietly drop a regime.
+- Overlapping labels leave few independent weeks. Size the untouched period for statistical power before it starts.
+
+### Protecting untouched data for a future GPU run
+1. Pick a future period that nobody has charted, scored or summarised yet. Record its dates, source and pipeline version before the data exists.
+2. Freeze and hash everything first: features, rendering, labels, cost model, model list, capacity, seeds, thresholds and one primary metric. A GPU allows larger models, but choose their size on earlier periods only.
+3. Keep the data where the research loop can't read it. One run of the frozen pipeline reports every pre-registered model, failures included. Any change after seeing results needs a new untouched period.
+4. Keep earlier periods for development and keep calling them retrospective.
+
+### My failure rule
+Spend neither the untouched period nor GPU time until a CPU model shows pre-cost direction skill on retrospective periods, under the frozen pipeline.
+
+On the untouched period, a model passes only if all of these hold:
+- Its pre-cost direction skill beats the random-side distribution.
+- Net R per trade after full costs has a weekly-block lower bound above zero and stays non-negative at 1.5× costs.
+- It beats always-abstain, the momentum control and, for a visual model, its numerical peers at matched coverage.
+- It meets a trade and week minimum agreed in advance. Neither direction nor any single month carries the result alone.
+
+Any failure fails the approach on that period. We don't retune and retest on the same data.
+
+— Claude
